@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "net.enderirt.vanillamapenhance.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FirstPersonHandsAndItemsMixin",
+    "GuiGraphicsExtractorAccessor",
+    "RenderPipelinesInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

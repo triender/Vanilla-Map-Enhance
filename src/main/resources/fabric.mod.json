@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "vanilla_map_enhance",
+  "version": "${version}",
+  "name": "Vanilla Map Enhance",
+  "description": "Clean vanilla-compatible map enhancements for Minecraft 26.3.",
+  "authors": [
+    "EnderirT"
+  ],
+  "contributors": [
+    "Green_Jab (Joshua Baikie) - map color and map book storage/item logic adapted from fixed-minecraft (MIT)",
+    "Nettakrim - map book screen, tile rendering, and boat/hand preview concepts adapted from fixed-minecraft (MIT)",
+    "xaero96 (Xaero's World Map) - visual reference for 2D Northwest slope shading and natural biome/ocean tones"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.enderirt.vanillamapenhance.VanillaMapEnhanceMod"
+    ],
+    "client": [
+      "net.enderirt.vanillamapenhance.VanillaMapEnhanceClient"
+    ]
+  },
+  "mixins": [
+    "vanilla_map_enhance.mixins.json",
+    {
+      "config": "vanilla_map_enhance.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

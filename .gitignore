@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+bin/
+.classpath
+.project
+
+# OS
+*.DS_Store
+Thumbs.db
+
+# Fabric & Minecraft runtime
+run/
+run_server/
+run-gametest/
+logs/
+reference/
+
+# Temporary and build artifacts
+*.tmp
+*.log
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr

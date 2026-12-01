@@ -1,0 +1,61 @@
+{
+  "slope_shading": false,
+
+  "skip": [
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:tinted_glass",
+    "minecraft:leaf_litter[segment_amount=1|2]"
+  ],
+
+  "rules": [
+    { "blocks": "minecraft:tinted_glass", "brightness": "lowest" },
+    { "blocks": ["minecraft:copper_bulb[lit=true]", "minecraft:waxed_copper_bulb[lit=true]"],
+      "color": "color_yellow", "brightness": "high" },
+    { "blocks": ["minecraft:exposed_copper_bulb[lit=true]", "minecraft:waxed_exposed_copper_bulb[lit=true]"],
+      "color": "color_yellow", "brightness": "normal" },
+    { "blocks": ["minecraft:weathered_copper_bulb[lit=true]", "minecraft:waxed_weathered_copper_bulb[lit=true]"],
+      "color": "color_yellow", "brightness": "low" },
+    { "blocks": ["minecraft:oxidized_copper_bulb[lit=true]", "minecraft:waxed_oxidized_copper_bulb[lit=true]"],
+      "color": "color_yellow", "brightness": "lowest" },
+
+    { "blocks": "minecraft:wither_rose", "color": "color_black" },
+    { "blocks": "minecraft:cornflower", "color": "color_blue" },
+    { "blocks": "minecraft:blue_orchid", "color": "color_light_blue" },
+    { "blocks": ["minecraft:azure_bluet", "minecraft:oxeye_daisy", "minecraft:white_tulip"], "color": "color_light_gray" },
+    { "blocks": ["minecraft:allium", "minecraft:lilac"], "color": "color_magenta" },
+    { "blocks": ["minecraft:orange_tulip", "minecraft:torchflower"], "color": "color_orange" },
+    { "blocks": ["minecraft:pink_tulip", "minecraft:peony"], "color": "color_pink" },
+    { "blocks": ["minecraft:poppy", "minecraft:red_tulip", "minecraft:rose_bush"], "color": "color_red" },
+    { "blocks": "minecraft:lily_of_the_valley", "color": "snow" },
+    { "blocks": ["minecraft:dandelion", "minecraft:wildflowers", "minecraft:sunflower"], "color": "color_yellow" },
+    { "blocks": "minecraft:golden_dandelion", "color": "gold" },
+    { "blocks": "minecraft:pink_petals", "color": "terracotta_white" },
+    { "blocks": ["minecraft:pitcher_crop", "minecraft:pitcher_plant"], "color": "color_cyan" },
+
+    { "blocks": "#minecraft:rails", "color": "metal" },
+    { "blocks": "minecraft:leaf_litter", "color": "podzol" },
+    { "blocks": "minecraft:redstone_lamp[lit=true]", "color": "sand" },
+    { "blocks": "minecraft:redstone_lamp", "color": "terracotta_orange" },
+    { "blocks": "minecraft:mycelium", "color": "terracotta_purple" },
+
+    { "blocks": "minecraft:grass_block", "biomes": "#minecraft:is_savanna", "color": "terracotta_yellow" },
+    { "blocks": "minecraft:grass_block", "biomes": ["minecraft:swamp", "#minecraft:is_badlands"], "color": "terracotta_light_green" },
+    { "blocks": "minecraft:grass_block", "biomes": "minecraft:dappled_forest", "color": "terracotta_orange" },
+    { "blocks": "minecraft:grass_block", "biomes": "minecraft:pale_garden", "color": "deepslate" },
+    { "blocks": "minecraft:grass_block", "biomes": ["#minecraft:is_jungle", "minecraft:mushroom_fields"], "color": "color_light_green" },
+
+    { "blocks": ["minecraft:oak_leaves", "minecraft:vine", "minecraft:acacia_leaves"],
+      "biomes": ["minecraft:swamp", "#minecraft:is_badlands"], "color": "terracotta_green" },
+    { "blocks": ["minecraft:oak_leaves", "minecraft:vine", "minecraft:acacia_leaves"],
+      "biomes": "#minecraft:is_savanna", "color": "terracotta_light_green" },
+
+    { "blocks": "minecraft:water", "biomes": "minecraft:warm_ocean", "color": "diamond" },
+    { "blocks": "minecraft:water", "biomes": ["minecraft:lukewarm_ocean", "minecraft:deep_lukewarm_ocean", "minecraft:cherry_grove"], "color": "lapis" },
+    { "blocks": "minecraft:water", "biomes": ["minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"], "color": "color_blue" },
+    { "blocks": "minecraft:water", "biomes": ["minecraft:swamp", "minecraft:mangrove_swamp"], "color": "terracotta_cyan" },
+    { "blocks": "minecraft:water",
+      "biomes": ["minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean"],
+      "darken": 1 }
+  ]
+}

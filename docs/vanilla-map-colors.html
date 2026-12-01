@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanilla Map Colors</title>
+<style>
+  :root, :root[data-theme="light"] {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --border: #e2e0da;
+    --text: #1d1c1a;
+    --muted: #6b6962;
+    --accent: #2f6f4f;
+    --chip: #efede8;
+    --checker-a: #e9e7e2;
+    --checker-b: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  main { padding: 16px; }
+  .head, .row {
+    display: grid;
+    grid-template-columns: 40px minmax(150px, 1.2fr) repeat(4, minmax(0, 1fr));
+    gap: 8px; align-items: center;
+  }
+  .head {
+    font-size: 12px; color: var(--muted); padding: 0 10px 6px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 6px;
+  }
+  .id { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+  .name { font-weight: 600; word-break: break-word; }
+  .sw {
+    display: flex; flex-direction: column; gap: 3px;
+    border: 0; padding: 0; background: none; text-align: left; cursor: pointer; color: var(--text); font: inherit;
+  }
+  .sw .box {
+    height: 38px; border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.12);
+  }
+  .sw .meta { font-family: ui-monospace, Consolas, monospace; font-size: 12px; display: flex; justify-content: space-between; gap: 4px; }
+  .sw .meta i { font-style: normal; color: var(--muted); }
+  .sw:focus-visible .box, .sw:hover .box { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .none .box {
+    background-image:
+      linear-gradient(45deg, var(--checker-a) 25%, transparent 25%, transparent 75%, var(--checker-a) 75%),
+      linear-gradient(45deg, var(--checker-a) 25%, transparent 25%, transparent 75%, var(--checker-a) 75%);
+    background-color: var(--checker-b);
+    background-size: 12px 12px; background-position: 0 0, 6px 6px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 7px 14px; border-radius: 8px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 640px) {
+    .head { display: none; }
+    .row { grid-template-columns: 32px 1fr; }
+    .row .sw { grid-column: span 1; }
+    .shades { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+    .sw .meta { flex-direction: column; gap: 0; }
+  }
+  @media (min-width: 641px) { .shades { display: contents; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Vanilla Map Colors</h1>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="head"><div>ID</div><div>Name</div><div>HIGH</div><div>NORMAL</div><div>LOW</div><div>LOWEST</div></div>
+    <div id="list"></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = [{"id":0,"name":"NONE","base":"#000000","shades":["#000000","#000000","#000000","#000000"]},{"id":1,"name":"GRASS","base":"#7FB238","shades":["#597D27","#6D9930","#7FB238","#435E1D"]},{"id":2,"name":"SAND","base":"#F7E9A3","shades":["#AEA473","#D5C98C","#F7E9A3","#827B56"]},{"id":3,"name":"WOOL","base":"#C7C7C7","shades":["#8C8C8C","#ABABAB","#C7C7C7","#696969"]},{"id":4,"name":"FIRE","base":"#FF0000","shades":["#B40000","#DC0000","#FF0000","#870000"]},{"id":5,"name":"ICE","base":"#A0A0FF","shades":["#7070B4","#8A8ADC","#A0A0FF","#545487"]},{"id":6,"name":"METAL","base":"#A7A7A7","shades":["#757575","#909090","#A7A7A7","#585858"]},{"id":7,"name":"PLANT","base":"#007C00","shades":["#005700","#006A00","#007C00","#004100"]},{"id":8,"name":"SNOW","base":"#FFFFFF","shades":["#B4B4B4","#DCDCDC","#FFFFFF","#878787"]},{"id":9,"name":"CLAY","base":"#A4A8B8","shades":["#737681","#8D909E","#A4A8B8","#565861"]},{"id":10,"name":"DIRT","base":"#976D4D","shades":["#6A4C36","#825E42","#976D4D","#4F3928"]},{"id":11,"name":"STONE","base":"#707070","shades":["#4F4F4F","#606060","#707070","#3B3B3B"]},{"id":12,"name":"WATER","base":"#4040FF","shades":["#2D2DB4","#3737DC","#4040FF","#212187"]},{"id":13,"name":"WOOD","base":"#8F7748","shades":["#645432","#7B663E","#8F7748","#4B3F26"]},{"id":14,"name":"QUARTZ","base":"#FFFCF5","shades":["#B4B1AC","#DCD9D3","#FFFCF5","#878581"]},{"id":15,"name":"COLOR_ORANGE","base":"#D87F33","shades":["#985924","#BA6D2C","#D87F33","#72431B"]},{"id":16,"name":"COLOR_MAGENTA","base":"#B24CD8","shades":["#7D3598","#9941BA","#B24CD8","#5E2872"]},{"id":17,"name":"COLOR_LIGHT_BLUE","base":"#6699D8","shades":["#486C98","#5884BA","#6699D8","#365172"]},{"id":18,"name":"COLOR_YELLOW","base":"#E5E533","shades":["#A1A124","#C5C52C","#E5E533","#79791B"]},{"id":19,"name":"COLOR_LIGHT_GREEN","base":"#7FCC19","shades":["#599011","#6DB015","#7FCC19","#436C0D"]},{"id":20,"name":"COLOR_PINK","base":"#F27FA5","shades":["#AA5974","#D06D8E","#F27FA5","#804357"]},{"id":21,"name":"COLOR_GRAY","base":"#4C4C4C","shades":["#353535","#414141","#4C4C4C","#282828"]},{"id":22,"name":"COLOR_LIGHT_GRAY","base":"#999999","shades":["#6C6C6C","#848484","#999999","#515151"]},{"id":23,"name":"COLOR_CYAN","base":"#4C7F99","shades":["#35596C","#416D84","#4C7F99","#284351"]},{"id":24,"name":"COLOR_PURPLE","base":"#7F3FB2","shades":["#592C7D","#6D3699","#7F3FB2","#43215E"]},{"id":25,"name":"COLOR_BLUE","base":"#334CB2","shades":["#24357D","#2C4199","#334CB2","#1B285E"]},{"id":26,"name":"COLOR_BROWN","base":"#664C33","shades":["#483524","#58412C","#664C33","#36281B"]},{"id":27,"name":"COLOR_GREEN","base":"#667F33","shades":["#485924","#586D2C","#667F33","#36431B"]},{"id":28,"name":"COLOR_RED","base":"#993333","shades":["#6C2424","#842C2C","#993333","#511B1B"]},{"id":29,"name":"COLOR_BLACK","base":"#191919","shades":["#111111","#151515","#191919","#0D0D0D"]},{"id":30,"name":"GOLD","base":"#FAEE4D","shades":["#B0A836","#D7CD42","#FAEE4D","#847E28"]},{"id":31,"name":"DIAMOND","base":"#5CDBD5","shades":["#409A96","#4FBCB7","#5CDBD5","#307370"]},{"id":32,"name":"LAPIS","base":"#4A80FF","shades":["#345AB4","#3F6EDC","#4A80FF","#274387"]},{"id":33,"name":"EMERALD","base":"#00D93A","shades":["#009928","#00BB32","#00D93A","#00721E"]},{"id":34,"name":"PODZOL","base":"#815631","shades":["#5B3C22","#6F4A2A","#815631","#442D19"]},{"id":35,"name":"NETHER","base":"#700200","shades":["#4F0100","#600100","#700200","#3B0100"]},{"id":36,"name":"TERRACOTTA_WHITE","base":"#D1B1A1","shades":["#937C71","#B4988A","#D1B1A1","#6E5D55"]},{"id":37,"name":"TERRACOTTA_ORANGE","base":"#9F5224","shades":["#703919","#89461F","#9F5224","#542B13"]},{"id":38,"name":"TERRACOTTA_MAGENTA","base":"#95576C","shades":["#693D4C","#804B5D","#95576C","#4E2E39"]},{"id":39,"name":"TERRACOTTA_LIGHT_BLUE","base":"#706C8A","shades":["#4F4C61","#605D77","#706C8A","#3B3949"]},{"id":40,"name":"TERRACOTTA_YELLOW","base":"#BA8524","shades":["#835D19","#A0721F","#BA8524","#624613"]},{"id":41,"name":"TERRACOTTA_LIGHT_GREEN","base":"#677535","shades":["#485225","#58642D","#677535","#363D1C"]},{"id":42,"name":"TERRACOTTA_PINK","base":"#A04D4E","shades":["#703637","#8A4243","#A04D4E","#542829"]},{"id":43,"name":"TERRACOTTA_GRAY","base":"#392923","shades":["#281C18","#31231E","#392923","#1E1512"]},{"id":44,"name":"TERRACOTTA_LIGHT_GRAY","base":"#876B62","shades":["#5F4B45","#745C54","#876B62","#473833"]},{"id":45,"name":"TERRACOTTA_CYAN","base":"#575C5C","shades":["#3D4040","#4B4F4F","#575C5C","#2E3030"]},{"id":46,"name":"TERRACOTTA_PURPLE","base":"#7A4958","shades":["#56333E","#693E4B","#7A4958","#40262E"]},{"id":47,"name":"TERRACOTTA_BLUE","base":"#4C3E5C","shades":["#352B40","#41354F","#4C3E5C","#282030"]},{"id":48,"name":"TERRACOTTA_BROWN","base":"#4C3223","shades":["#352318","#412B1E","#4C3223","#281A12"]},{"id":49,"name":"TERRACOTTA_GREEN","base":"#4C522A","shades":["#35391D","#414624","#4C522A","#282B16"]},{"id":50,"name":"TERRACOTTA_RED","base":"#8E3C2E","shades":["#642A20","#7A3327","#8E3C2E","#4B1F18"]},{"id":51,"name":"TERRACOTTA_BLACK","base":"#251610","shades":["#1A0F0B","#1F120D","#251610","#130B08"]},{"id":52,"name":"CRIMSON_NYLIUM","base":"#BD3031","shades":["#852122","#A3292A","#BD3031","#641919"]},{"id":53,"name":"CRIMSON_STEM","base":"#943F61","shades":["#682C44","#7F3653","#943F61","#4E2133"]},{"id":54,"name":"CRIMSON_HYPHAE","base":"#5C191D","shades":["#401114","#4F1519","#5C191D","#300D0F"]},{"id":55,"name":"WARPED_NYLIUM","base":"#167E86","shades":["#0F585E","#126C73","#167E86","#0B4246"]},{"id":56,"name":"WARPED_STEM","base":"#3A8E8C","shades":["#286462","#327A78","#3A8E8C","#1E4B4A"]},{"id":57,"name":"WARPED_HYPHAE","base":"#562C3E","shades":["#3C1F2B","#4A2535","#562C3E","#2D1720"]},{"id":58,"name":"WARPED_WART_BLOCK","base":"#14B485","shades":["#0E7F5D","#119B72","#14B485","#0A5F46"]},{"id":59,"name":"DEEPSLATE","base":"#646464","shades":["#464646","#565656","#646464","#343434"]},{"id":60,"name":"RAW_IRON","base":"#D8AF93","shades":["#987B67","#BA967E","#D8AF93","#725C4D"]},{"id":61,"name":"GLOW_LICHEN","base":"#7FA796","shades":["#597569","#6D9081","#7FA796","#43584F"]}];
+const SHADES = ["LOW", "NORMAL", "HIGH", "LOWEST"];
+// Hiển thị từ sáng nhất tới tối nhất: HIGH(2) → NORMAL(1) → LOW(0) → LOWEST(3)
+const ORDER = [2, 1, 0, 3];
+const list = document.getElementById("list");
+
+function render() {
+  const frag = document.createDocumentFragment();
+  for (const c of DATA) {
+    const row = document.createElement("div");
+    row.className = "row" + (c.id === 0 ? " none" : "");
+    let html = `<div class="id">${c.id}</div><div class="name">${c.name}</div><div class="shades">`;
+    ORDER.forEach((s) => {
+      const hex = c.shades[s];
+      const byte = c.id * 4 + s;
+      const label = c.id === 0 ? "trong suốt" : hex;
+      html += `<button class="sw" type="button" data-hex="${c.id === 0 ? "" : hex}" title="${c.name} · ${SHADES[s]} · byte ${byte}">
+        <span class="box" style="${c.id === 0 ? "" : "background:" + hex}"></span>
+        <span class="meta"><b>${label}</b><i>#${byte}</i></span></button>`;
+    });
+    row.innerHTML = html + "</div>";
+    frag.appendChild(row);
+  }
+  list.appendChild(frag);
+}
+render();
+
+const toast = document.getElementById("toast");
+let tt;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(tt);
+  tt = setTimeout(() => toast.classList.remove("show"), 1200);
+}
+list.addEventListener("click", async (e) => {
+  const sw = e.target.closest(".sw");
+  if (!sw || !sw.dataset.hex) return;
+  try { await navigator.clipboard.writeText(sw.dataset.hex); showToast("Đã copy " + sw.dataset.hex); }
+  catch { showToast(sw.dataset.hex); }
+});
+</script>
+</body>
+</html>

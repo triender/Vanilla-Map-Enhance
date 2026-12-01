@@ -1,0 +1,13 @@
+{
+  "item.vanilla_map_enhance_debug.vanilla_map_book": "Sổ bản đồ debug [Vanilla]",
+  "item.vanilla_map_enhance_debug.vanilla_map_book_empty": "Sổ bản đồ debug trống [Vanilla]",
+  "item.vanilla_map_enhance_debug.vanilla_map_book_mode": "Màu và đổ bóng vanilla",
+  "item.vanilla_map_enhance_debug.green_jab_map_book": "Sổ bản đồ debug [Green_Jab]",
+  "item.vanilla_map_enhance_debug.green_jab_map_book_empty": "Sổ bản đồ debug trống [Green_Jab]",
+  "item.vanilla_map_enhance_debug.green_jab_map_book_mode": "Bảng màu Fixed Minecraft (Green_Jab), đổ bóng vanilla",
+  "item.vanilla_map_enhance_debug.master_map_book": "Sổ bản đồ Master [Debug]",
+  "item.vanilla_map_enhance_debug.master_map_book_empty": "Sổ bản đồ Master trống [Debug]",
+  "item.vanilla_map_enhance_debug.master_map_book_mode": "Màu của mod, kèm công cụ dịch chuyển và quét ô",
+  "gui.vanilla_map_enhance_debug.master_hint": "Ctrl+Trái: Dịch chuyển | Ctrl+Phải: Tô nạp ô",
+  "item.vanilla_map_enhance_debug.compare_hint": "Mang cùng Sổ bản đồ để so sánh cùng một vùng"
+}

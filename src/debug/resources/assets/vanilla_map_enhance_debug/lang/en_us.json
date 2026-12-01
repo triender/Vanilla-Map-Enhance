@@ -1,0 +1,13 @@
+{
+  "item.vanilla_map_enhance_debug.vanilla_map_book": "Debug Map Book [Vanilla]",
+  "item.vanilla_map_enhance_debug.vanilla_map_book_empty": "Empty Debug Map Book [Vanilla]",
+  "item.vanilla_map_enhance_debug.vanilla_map_book_mode": "Vanilla colors and shading",
+  "item.vanilla_map_enhance_debug.green_jab_map_book": "Debug Map Book [Green_Jab]",
+  "item.vanilla_map_enhance_debug.green_jab_map_book_empty": "Empty Debug Map Book [Green_Jab]",
+  "item.vanilla_map_enhance_debug.green_jab_map_book_mode": "Fixed Minecraft palette (Green_Jab), vanilla shading",
+  "item.vanilla_map_enhance_debug.master_map_book": "Master Debug Map Book",
+  "item.vanilla_map_enhance_debug.master_map_book_empty": "Empty Master Debug Map Book",
+  "item.vanilla_map_enhance_debug.master_map_book_mode": "Mod colors, with teleport and tile scan tools",
+  "gui.vanilla_map_enhance_debug.master_hint": "Ctrl+Left: Teleport | Ctrl+Right: Paint-load tile",
+  "item.vanilla_map_enhance_debug.compare_hint": "Carry with the Map Book to compare the same area"
+}
