@@ -67,12 +67,14 @@ public class MapTileWidget implements Renderable {
                 this.mapData.centerX - MapGridMath.TILE_HALF + this.screen.width / 2.0f,
                 this.mapData.centerZ - MapGridMath.TILE_HALF + this.screen.height / 2.0f
         );
-        if (isMinified() && this.mapRenderState.texture != null) {
+        if (this.mapRenderState.texture != null) {
             AbstractTexture texture = this.client.getTextureManager().getTexture(this.mapRenderState.texture);
-            GpuSampler linearSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+            GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(
+                    isMinified() ? FilterMode.LINEAR : FilterMode.NEAREST
+            );
             graphics.blit(
                     texture.getTextureView(),
-                    linearSampler,
+                    sampler,
                     0,
                     0,
                     MapGridMath.TILE_SIZE,
@@ -82,8 +84,6 @@ public class MapTileWidget implements Renderable {
                     0.0f,
                     1.0f
             );
-        } else {
-            graphics.map(this.mapRenderState);
         }
         pose.popMatrix();
     }

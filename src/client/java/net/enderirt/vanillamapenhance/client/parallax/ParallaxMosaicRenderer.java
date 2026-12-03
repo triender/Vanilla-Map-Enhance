@@ -116,6 +116,7 @@ public final class ParallaxMosaicRenderer implements AutoCloseable {
             float zoom,
             int screenWidth,
             int screenHeight,
+            boolean parallaxActive,
             float tiltX,
             float tiltY,
             int anchorY,
@@ -205,9 +206,13 @@ public final class ParallaxMosaicRenderer implements AutoCloseable {
         int originWorldZ = MapGridMath.gridToCenter(minGz) - MapGridMath.TILE_HALF - MARGIN;
 
         MapClientSettings settings = MapClientSettings.INSTANCE;
-        float depth = settings.parallaxDepth();
-        float shiftU = tiltX * depth / mosaicW;
-        float shiftV = tiltY * depth / mosaicH;
+        float depth = parallaxActive ? settings.parallaxDepth() : 0.0f;
+        float shiftU = parallaxActive ? tiltX * depth / mosaicW : 0.0f;
+        float shiftV = parallaxActive ? tiltY * depth / mosaicH : 0.0f;
+        float reliefShading = parallaxActive ? settings.reliefShading() : 0.0f;
+        var pipeline = parallaxActive
+                ? ParallaxPipelines.forSettings(settings.pomQuality(), settings.reliefStyle())
+                : ParallaxPipelines.PARALLAX_FAST;
 
         GpuSampler colorSampler = RenderSystem.getSamplerCache().getClampToEdge(
                 minified ? FilterMode.LINEAR : FilterMode.NEAREST
@@ -234,7 +239,7 @@ public final class ParallaxMosaicRenderer implements AutoCloseable {
 
         ((GuiGraphicsExtractorAccessor) graphics).vme$guiRenderState().addGuiElement(
                 ParallaxTileRenderState.create(
-                        ParallaxPipelines.forSettings(settings.pomQuality(), settings.reliefStyle()),
+                        pipeline,
                         setup,
                         pose,
                         mosaicW,
@@ -244,7 +249,9 @@ public final class ParallaxMosaicRenderer implements AutoCloseable {
                         anchorY,
                         this.minY,
                         this.maxY,
-                        settings.reliefShading()
+                        reliefShading,
+                        settings.contourInterval().blocks,
+                        settings.contourOpacity()
                 )
         );
         pose.popMatrix();

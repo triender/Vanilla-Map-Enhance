@@ -33,10 +33,12 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Simplified zoomable world map screen displaying scale-0 tiles in a map book.
@@ -202,7 +204,7 @@ public class MapBookScreen extends Screen {
         if (tick % 10 == 0) {
             this.mosaicRenderer.markColorsDirty();
         }
-        if (tick % HEIGHT_REQUEST_INTERVAL_TICKS != 0 || !isParallaxActive()) {
+        if (tick % HEIGHT_REQUEST_INTERVAL_TICKS != 0 || !needsHeightMosaic()) {
             return;
         }
         HeightSyncClient.request(this.bookId, this.minecraft.level, visibleTilesByDistance());
@@ -291,7 +293,8 @@ public class MapBookScreen extends Screen {
         // Solid dark backdrop separates explored tiles from the live world behind
         graphics.fill(0, 0, this.width, this.height, BACKDROP_COLOR);
 
-        this.mosaicRenderedThisFrame = isParallaxActive()
+        boolean parallaxActive = isParallaxActive();
+        this.mosaicRenderedThisFrame = needsHeightMosaic()
                 && this.minecraft != null
                 && this.minecraft.level != null
                 && this.mosaicRenderer.render(
@@ -303,6 +306,7 @@ public class MapBookScreen extends Screen {
                         this.zoom,
                         this.width,
                         this.height,
+                        parallaxActive,
                         this.tiltX,
                         this.tiltY,
                         this.anchorY,
@@ -367,6 +371,8 @@ public class MapBookScreen extends Screen {
     private void renderDecorations(GuiGraphicsExtractor graphics, TextureAtlas decorationAtlas) {
         Font font = this.font;
         Matrix3x2fStack pose = graphics.pose();
+        Set<String> seenDecorations = new HashSet<>();
+        List<int[]> drawnLabelBoxes = new ArrayList<>();
 
         for (MapTileEntry entry : this.dimensionTiles) {
             for (MapDecoration decoration : entry.data().getDecorations()) {
@@ -379,7 +385,14 @@ public class MapBookScreen extends Screen {
                 // Decoration coordinates span [-128, 127] across the tile: two units per block
                 float worldX = entry.data().centerX - MapGridMath.TILE_HALF + (decoration.x() + MapGridMath.TILE_SIZE + 1) * 0.5f;
                 float worldZ = entry.data().centerZ - MapGridMath.TILE_HALF + (decoration.y() + MapGridMath.TILE_SIZE + 1) * 0.5f;
-                float heightDelta = parallaxHeightDelta(Mth.floor(worldX), Mth.floor(worldZ));
+                int blockX = Mth.floor(worldX);
+                int blockZ = Mth.floor(worldZ);
+                String dedupKey = decoration.getSpriteLocation() + ":" + blockX + "," + blockZ;
+                if (!seenDecorations.add(dedupKey)) {
+                    continue;
+                }
+
+                float heightDelta = parallaxHeightDelta(blockX, blockZ);
                 float screenX = worldToScreenX(worldX) + parallaxShiftX(heightDelta);
                 float screenY = worldToScreenY(worldZ) + parallaxShiftY(heightDelta);
 
@@ -399,18 +412,38 @@ public class MapBookScreen extends Screen {
                 if (decoration.name().isPresent()) {
                     Component label = decoration.name().get();
                     int textWidth = font.width(label);
-                    pose.pushMatrix();
-                    pose.translate((int) (screenX - textWidth / 2.0f), (int) (screenY + 9.0f));
-                    graphics.fill(-2, -1, textWidth + 2, 10, LABEL_BG_COLOR);
-                    graphics.text(font, label, 0, 0, -1, true);
-                    pose.popMatrix();
+                    int lx = (int) (screenX - textWidth / 2.0f);
+                    int ly = (int) (screenY + 9.0f);
+                    int x0 = lx - 2;
+                    int y0 = ly - 1;
+                    int x1 = lx + textWidth + 2;
+                    int y1 = ly + 10;
+                    if (!overlapsAny(drawnLabelBoxes, x0, y0, x1, y1)) {
+                        drawnLabelBoxes.add(new int[]{x0, y0, x1, y1});
+                        pose.pushMatrix();
+                        pose.translate(lx, ly);
+                        graphics.fill(-2, -1, textWidth + 2, 10, LABEL_BG_COLOR);
+                        graphics.text(font, label, 0, 0, -1, true);
+                        pose.popMatrix();
+                    }
                 }
             }
         }
     }
 
+    private static boolean overlapsAny(List<int[]> boxes, int x0, int y0, int x1, int y1) {
+        for (int[] box : boxes) {
+            if (x0 < box[2] && x1 > box[0] && y0 < box[3] && y1 > box[1]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void renderPlayerMarker(GuiGraphicsExtractor graphics, TextureAtlas decorationAtlas, Player player) {
-        float playerHeightDelta = this.mosaicRenderedThisFrame ? (float) player.getY() - this.anchorY : 0.0f;
+        float playerHeightDelta = (this.mosaicRenderedThisFrame && isParallaxActive())
+                ? (float) player.getY() - this.anchorY
+                : 0.0f;
         float screenX = worldToScreenX((float) player.getX()) + parallaxShiftX(playerHeightDelta);
         float screenY = worldToScreenY((float) player.getZ()) + parallaxShiftY(playerHeightDelta);
         TextureAtlasSprite playerSprite = decorationAtlas.getSprite(MapDecorationTypes.PLAYER.value().assetId());
@@ -436,9 +469,14 @@ public class MapBookScreen extends Screen {
     }
 
     private void renderStatusPill(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int worldX = Mth.floor(screenToWorldX(mouseX));
-        int worldZ = Mth.floor(screenToWorldZ(mouseY));
-        String text = String.format(Locale.ROOT, "X: %d  Z: %d  |  %.2fx", worldX, worldZ, this.zoom);
+        String text;
+        if (MapClientSettings.INSTANCE.showCoordinates()) {
+            int worldX = Mth.floor(screenToWorldX(mouseX));
+            int worldZ = Mth.floor(screenToWorldZ(mouseY));
+            text = String.format(Locale.ROOT, "X: %d  Z: %d  |  %.2fx", worldX, worldZ, this.zoom);
+        } else {
+            text = String.format(Locale.ROOT, "%.2fx", this.zoom);
+        }
         int textWidth = this.font.width(text);
 
         Matrix3x2fStack pose = graphics.pose();
@@ -466,8 +504,21 @@ public class MapBookScreen extends Screen {
      * "surface" is the bedrock roof), and zoomed in enough for the shifts to be visible.
      */
     boolean isParallaxActive() {
-        return MapClientSettings.INSTANCE.isParallaxEnabled()
-                && this.minecraft != null
+        return MapClientSettings.INSTANCE.isParallaxEnabled() && canRenderHeightMosaic();
+    }
+
+    /** Whether topographic contour lines are active on the map. */
+    boolean isContourActive() {
+        return MapClientSettings.INSTANCE.contourInterval() != MapClientSettings.ContourInterval.OFF
+                && canRenderHeightMosaic();
+    }
+
+    private boolean needsHeightMosaic() {
+        return isParallaxActive() || isContourActive();
+    }
+
+    private boolean canRenderHeightMosaic() {
+        return this.minecraft != null
                 && this.minecraft.level != null
                 && !this.minecraft.level.dimensionType().hasCeiling()
                 && framebufferPixelsPerMapPixel() >= MIN_PARALLAX_PIXEL_SCALE;
@@ -493,7 +544,7 @@ public class MapBookScreen extends Screen {
 
     /** Height of the terrain at a block above the anchor plane, or 0 where it is unknown. */
     private float parallaxHeightDelta(int worldX, int worldZ) {
-        if (!this.mosaicRenderedThisFrame || this.minecraft == null || this.minecraft.level == null) {
+        if (!this.mosaicRenderedThisFrame || !isParallaxActive() || this.minecraft == null || this.minecraft.level == null) {
             return 0.0f;
         }
         short h = TileHeightmapCache.INSTANCE.getHeightAt(this.minecraft.level.dimension(), worldX, worldZ);

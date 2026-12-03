@@ -8,6 +8,7 @@ layout(location = 0) in vec2 texCoord0;
 layout(location = 1) flat in float reliefShading;
 layout(location = 2) flat in vec3 heightRange;
 layout(location = 3) flat in vec2 shiftPerBlock;
+layout(location = 4) flat in vec2 contourParams;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -47,6 +48,53 @@ float cavityShade(vec2 uv, float centerY, float relief, vec2 texSize) {
     );
     float cavity = max(0.0, avg - centerY);
     return 1.0 - clamp(cavity * 0.11, 0.0, 0.30) * relief;
+}
+
+float contourBandAt(ivec2 cell, ivec2 texSizeI, float stepBlocks, out float confidence) {
+    vec2 s = texelFetch(Sampler1, clamp(cell, ivec2(0), texSizeI - 1), 0).rg;
+    confidence = s.g;
+    float y = floor(MIN_Y + s.r * HEIGHT_SPAN + 0.5);
+    return floor(y / stepBlocks);
+}
+
+// Draws crisp 1-texel topographic contour lines on the higher side of each elevation band step
+vec3 applyContour(vec3 rgb, vec2 uv, vec2 texSize, float zoomFade) {
+    float stepBlocks = contourParams.x;
+    float strength = contourParams.y;
+    if (stepBlocks < 0.5 || strength <= 0.001 || zoomFade <= 0.001) {
+        return rgb;
+    }
+    ivec2 texSizeI = ivec2(texSize);
+    ivec2 cell = ivec2(floor(uv * texSize));
+    float cConf;
+    float cBand = contourBandAt(cell, texSizeI, stepBlocks, cConf);
+    if (cConf < 0.99) {
+        return rgb;
+    }
+
+    float nConf;
+    float bN = contourBandAt(cell + ivec2(0, -1), texSizeI, stepBlocks, nConf);
+    float minConf = nConf;
+    float minBand = bN;
+
+    float bS = contourBandAt(cell + ivec2(0, 1), texSizeI, stepBlocks, nConf);
+    minConf = min(minConf, nConf);
+    minBand = min(minBand, bS);
+
+    float bW = contourBandAt(cell + ivec2(-1, 0), texSizeI, stepBlocks, nConf);
+    minConf = min(minConf, nConf);
+    minBand = min(minBand, bW);
+
+    float bE = contourBandAt(cell + ivec2(1, 0), texSizeI, stepBlocks, nConf);
+    minConf = min(minConf, nConf);
+    minBand = min(minBand, bE);
+
+    if (minConf < 0.99 || minBand >= cBand) {
+        return rgb;
+    }
+    bool major = floor(cBand / 4.0) > floor(minBand / 4.0);
+    float alpha = (major ? 0.72 : 0.42) * strength * zoomFade;
+    return mix(rgb, rgb * vec3(0.24, 0.21, 0.19), alpha);
 }
 
 #ifdef BLOCKY
@@ -132,8 +180,10 @@ void main() {
         columnTop = hitY;
     }
 
-    // Height of one block layer on screen; computed before any discard so derivatives stay defined
+    // Height of one block layer on screen and texel density; computed before discard so derivatives stay defined
     float layerPixels = fwidth(hitY);
+    float texelSpan = length(fwidth(texCoord0 * texSize));
+    float contourFade = smoothstep(1.8, 0.75, texelSpan);
 
     if (cell.x < 0 || cell.y < 0 || cell.x >= texSizeI.x || cell.y >= texSizeI.y) {
         discard;
@@ -160,6 +210,9 @@ void main() {
         shade = cavityShade(hitUV, hitY, relief, texSize);
     }
     color.rgb *= shade;
+    if (!wall) {
+        color.rgb = applyContour(color.rgb, hitUV, texSize, contourFade);
+    }
     fragColor = color;
 #else
     vec2 hitUV = texCoord0;
@@ -215,6 +268,9 @@ void main() {
         }
     }
 
+    float texelSpan = length(fwidth(texCoord0 * texSize));
+    float contourFade = smoothstep(1.8, 0.75, texelSpan);
+
     if (hitUV.x < 0.0 || hitUV.x > 1.0 || hitUV.y < 0.0 || hitUV.y > 1.0) {
         discard;
     }
@@ -223,6 +279,7 @@ void main() {
         discard;
     }
     color.rgb *= cavityShade(hitUV, hitY, relief, texSize) * (1.0 - wallShade);
+    color.rgb = applyContour(color.rgb, hitUV, texSize, contourFade);
     fragColor = color;
 #endif
 }

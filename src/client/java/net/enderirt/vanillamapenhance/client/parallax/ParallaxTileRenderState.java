@@ -44,10 +44,14 @@ public record ParallaxTileRenderState(
             int anchorY,
             int minY,
             int maxY,
-            float reliefShading
+            float reliefShading,
+            int contourStep,
+            float contourOpacity
     ) {
         int relief = Math.max(0, Math.min(255, Math.round(reliefShading * 255.0f)));
-        int packedColor = 0xFF000000 | (relief << 16) | 0xFFFF;
+        int contour = Math.max(0, Math.min(255, contourStep));
+        int contourAlpha = Math.max(0, Math.min(255, Math.round(contourOpacity * 255.0f)));
+        int packedColor = 0xFF000000 | (relief << 16) | (contour << 8) | contourAlpha;
 
         int maxW = (int) Math.ceil(width);
         int maxH = (int) Math.ceil(height);

@@ -28,6 +28,40 @@ public final class MapClientSettings {
     public static final float MAX_DEPTH = 1.0f;
     public static final float DEFAULT_DEPTH = 0.45f;
     public static final float DEFAULT_RELIEF_SHADING = 0.35f;
+    public static final float MIN_CONTOUR_OPACITY = 0.15f;
+    public static final float MAX_CONTOUR_OPACITY = 1.0f;
+    public static final float DEFAULT_CONTOUR_OPACITY = 0.55f;
+
+    public enum ContourInterval {
+        OFF(0, "off", "gui.vanilla_map_enhance.settings.contour.off"),
+        STEP_8(8, "8", "gui.vanilla_map_enhance.settings.contour.step"),
+        STEP_16(16, "16", "gui.vanilla_map_enhance.settings.contour.step"),
+        STEP_32(32, "32", "gui.vanilla_map_enhance.settings.contour.step");
+
+        public final int blocks;
+        public final String id;
+        public final String translationKey;
+
+        ContourInterval(int blocks, String id, String translationKey) {
+            this.blocks = blocks;
+            this.id = id;
+            this.translationKey = translationKey;
+        }
+
+        public ContourInterval next() {
+            ContourInterval[] values = values();
+            return values[(this.ordinal() + 1) % values.length];
+        }
+
+        public static ContourInterval fromId(String id) {
+            for (ContourInterval value : values()) {
+                if (value.id.equals(id)) {
+                    return value;
+                }
+            }
+            return OFF;
+        }
+    }
 
     private static final String FILE_NAME = "client_settings.json";
     /** Version 2 changed the depth unit and the default anchor to sea level. */
@@ -155,6 +189,9 @@ public final class MapClientSettings {
     private RefHeightMode refHeightMode = RefHeightMode.SEA_LEVEL;
     private ViewMode viewMode = ViewMode.MOUSE;
     private boolean invertTilt = false;
+    private ContourInterval contourInterval = ContourInterval.OFF;
+    private float contourOpacity = DEFAULT_CONTOUR_OPACITY;
+    private boolean showCoordinates = true;
 
     // Runtime state synchronized from the active server
     private MapRenderMode serverRenderMode = MapRenderMode.ENHANCED;
@@ -229,6 +266,30 @@ public final class MapClientSettings {
         this.invertTilt = invert;
     }
 
+    public ContourInterval contourInterval() {
+        return this.contourInterval;
+    }
+
+    public void setContourInterval(ContourInterval interval) {
+        this.contourInterval = interval;
+    }
+
+    public float contourOpacity() {
+        return this.contourOpacity;
+    }
+
+    public void setContourOpacity(float opacity) {
+        this.contourOpacity = Mth.clamp(opacity, MIN_CONTOUR_OPACITY, MAX_CONTOUR_OPACITY);
+    }
+
+    public boolean showCoordinates() {
+        return this.showCoordinates;
+    }
+
+    public void setShowCoordinates(boolean show) {
+        this.showCoordinates = show;
+    }
+
     public MapRenderMode serverRenderMode() {
         return this.serverRenderMode;
     }
@@ -256,6 +317,9 @@ public final class MapClientSettings {
         this.refHeightMode = RefHeightMode.SEA_LEVEL;
         this.viewMode = ViewMode.MOUSE;
         this.invertTilt = false;
+        this.contourInterval = ContourInterval.OFF;
+        this.contourOpacity = DEFAULT_CONTOUR_OPACITY;
+        this.showCoordinates = true;
     }
 
     public void load() {
@@ -299,6 +363,15 @@ public final class MapClientSettings {
             if (obj.has("invert_tilt") && obj.get("invert_tilt").isJsonPrimitive()) {
                 this.invertTilt = obj.get("invert_tilt").getAsBoolean();
             }
+            if (obj.has("contour_interval") && obj.get("contour_interval").isJsonPrimitive()) {
+                this.contourInterval = ContourInterval.fromId(obj.get("contour_interval").getAsString().toLowerCase(Locale.ROOT));
+            }
+            if (obj.has("contour_opacity") && obj.get("contour_opacity").isJsonPrimitive()) {
+                setContourOpacity(obj.get("contour_opacity").getAsFloat());
+            }
+            if (obj.has("show_coordinates") && obj.get("show_coordinates").isJsonPrimitive()) {
+                this.showCoordinates = obj.get("show_coordinates").getAsBoolean();
+            }
         } catch (IOException | RuntimeException e) {
             VanillaMapEnhanceMod.LOGGER.warn("Could not read {}, using defaults", path, e);
         }
@@ -317,6 +390,9 @@ public final class MapClientSettings {
         obj.addProperty("ref_height_mode", this.refHeightMode.id);
         obj.addProperty("view_mode", this.viewMode.id);
         obj.addProperty("invert_tilt", this.invertTilt);
+        obj.addProperty("contour_interval", this.contourInterval.id);
+        obj.addProperty("contour_opacity", this.contourOpacity);
+        obj.addProperty("show_coordinates", this.showCoordinates);
         try {
             Files.createDirectories(dir);
             Files.writeString(path, GSON.toJson(obj) + "\n", StandardCharsets.UTF_8);

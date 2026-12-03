@@ -26,6 +26,8 @@ layout(location = 1) flat out float reliefShading;
 layout(location = 2) flat out vec3 heightRange;
 // Texture-space shift per block of height above the anchor
 layout(location = 3) flat out vec2 shiftPerBlock;
+// x = contour interval in blocks (0 = off), y = contour strength (0..1)
+layout(location = 4) flat out vec2 contourParams;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -33,4 +35,5 @@ void main() {
     reliefShading = Color.r;
     heightRange = vec3(float(UV1.x), float(UV1.y), float(UV2.x));
     shiftPerBlock = UV3;
+    contourParams = vec2(floor(Color.g * 255.0 + 0.5), Color.b);
 }
