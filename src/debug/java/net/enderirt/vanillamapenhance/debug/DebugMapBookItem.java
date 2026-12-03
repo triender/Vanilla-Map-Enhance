@@ -55,7 +55,7 @@ public class DebugMapBookItem extends MapBookItem {
     }
 
     @Override
-    protected MapRenderMode getRenderMode() {
+    public MapRenderMode getRenderMode() {
         return this.renderMode;
     }
 

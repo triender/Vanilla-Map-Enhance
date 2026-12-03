@@ -24,15 +24,6 @@ public final class DebugItems {
             ChatFormatting.GRAY
     );
 
-    public static final DebugMapBookItem GREEN_JAB_MAP_BOOK = registerBook(
-            "green_jab_map_book",
-            MapRenderMode.ENHANCED,
-            "green_jab",
-            "item.vanilla_map_enhance_debug.green_jab_map_book_empty",
-            "item.vanilla_map_enhance_debug.green_jab_map_book_mode",
-            ChatFormatting.GOLD
-    );
-
     public static final DebugMapBookItem MASTER_MAP_BOOK = registerMasterBook(
             "master_map_book",
             MapRenderMode.ENHANCED,
@@ -109,7 +100,6 @@ public final class DebugItems {
 
     private static void addBooks(CreativeModeTab.Output entries) {
         entries.accept(VANILLA_MAP_BOOK);
-        entries.accept(GREEN_JAB_MAP_BOOK);
         entries.accept(MASTER_MAP_BOOK);
     }
 }

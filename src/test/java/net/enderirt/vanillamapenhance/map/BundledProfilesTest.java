@@ -66,17 +66,6 @@ class BundledProfilesTest {
         assertEquals(1, rules.darkenSteps(Blocks.DARK_OAK_LEAVES.defaultBlockState(), null));
     }
 
-    @Test
-    void debugProfilesCompileWithoutWarningsWhenPresent() throws IOException {
-        if (BundledProfilesTest.class.getResource(path("green_jab")) == null) {
-            return; // debug resources are only on the classpath with -PenableDebugTools=true
-        }
-        List<String> warnings = new ArrayList<>();
-        MapColorRules rules = compile("green_jab", warnings);
-        assertEquals(List.of(), warnings);
-        assertFalse(rules.slopeShading());
-    }
-
     private static MapColorRules compile(String name, List<String> warnings) throws IOException {
         try (InputStream in = BundledProfilesTest.class.getResourceAsStream(path(name))) {
             assertNotNull(in, "missing profile " + name);
