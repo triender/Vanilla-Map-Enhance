@@ -2,7 +2,7 @@
 
 [Tiếng Việt](README.md) · **English**
 
-A Fabric mod for Minecraft `26.3` that makes vanilla maps easier to read without changing the vanilla map format: more natural colors, 2D terrain shading, and a map book that draws at maximum detail by itself. The whole palette lives in a JSON file that players and server owners can edit.
+A Fabric mod for Minecraft `26.3` that makes vanilla maps easier to read and adds depth without changing the vanilla map format: more natural biome-aware colors, 2D terrain shading, and a maximum-detail map book with 2.5D relief and contour lines. The whole palette lives in a JSON file that players and server owners can edit.
 
 ## Features
 
@@ -23,26 +23,26 @@ The full list is in [`default.json`](src/main/resources/vanilla_map_enhance/map_
 ### Maps while rowing
 - Filled maps and map books stay raised in the main hand and the offhand while rowing a boat.
 
-### Map book
-- Recipe: 1 Book + 1 Empty Map (shapeless, fits the inventory grid).
-- Keep it anywhere in your inventory: it creates and updates `128 × 128` maximum-detail map tiles as you explore. It also pre-creates neighboring tiles within drawing range, so corners are never missing.
-- To merge an existing map, hold a maximum-detail, unlocked `filled_map` and right-click the book in your inventory (the way you add items to a bundle).
-- Right-click a banner to pin or unpin it as a map marker.
-- Right-click in the air to open the world map screen: drag to pan, scroll to zoom, with a compass, cursor coordinates and a button to re-center on yourself.
-- While held, the book shows the nearest tile like a regular map.
+### Map book and 2.5D relief mode
+- **Recipe and exploration:** 1 Book + 1 Empty Map (shapeless, fits the inventory grid). Keep it anywhere in your inventory to create and update `128 × 128` maximum-detail (`scale = 0`) map tiles as you explore, pre-creating neighboring tiles within drawing range so corners are never missing.
+- **Quick actions:** right-click the book with an unlocked, maximum-detail `filled_map` in your inventory to merge it in (bundle-style); right-click a banner to pin or unpin a marker; right-click in the air to open the world map screen (drag to pan, scroll to zoom, compass, cursor coordinates, and a center button). While held, the book renders the nearest tile like a regular map.
+- **2.5D relief and contour lines:** toggle 2.5D directly from the map screen. When painting `scale = 0` tiles, the server records surface elevations into separate `map_heights/*` files outside vanilla NBT data and syncs only visible tiles (falling back to client chunk heights on unmodded servers). 2.5D turns off automatically in ceiling dimensions such as the Nether, while contour lines work in both 2D and 2.5D.
+- **Settings screen:** open **Settings** on the map screen to switch server **Render mode** (`Vanilla Enhance` or `Pure Vanilla`, requires OP in multiplayer), toggle **Contour lines** and opacity, toggle **Coordinates**, and tune client 2.5D options such as parallax depth, terrain style (**Smooth** or **Blocky**), ray quality (`Fast`, `Balanced`, `High`), cliff & cavity shading, mouse or fixed angle, invert mouse tilt, and anchor height (sea level or player Y).
 
-## Custom colors
+## Custom colors and configuration
 
-The first time a world opens, the mod creates two files in `config/vanilla_map_enhance/`:
+The first time a world opens, the mod creates the following files in `config/vanilla_map_enhance/`:
 
 | File | Purpose |
 |---|---|
-| `colors.json` | **Your** file. Rules here are checked **before** the default palette. |
-| `colors.default.json` | Reference copy of the default palette. It is rewritten on every load, so don't edit it. |
+| `colors.json` | **Your** color config. Rules here are checked **before** the default palette. |
+| `colors.default.json` | Reference copy of the default palette. Rewritten on every load, so do not edit it. |
+| `settings.json` | Stores the server default render mode (`enhanced` or `vanilla`). |
+| `client_settings.json` | Stores client-side 2.5D, contour, and coordinate display settings. |
 
-After editing, run `/vme reload` in game (requires OP) or `/reload`. Map pixels are repainted as you revisit an area. The command also prints mistakes such as unknown blocks, colors or keys, and the full list goes to the server log.
+After editing `colors.json`, run `/vme reload` in game (requires OP) or `/reload`. Map pixels update as you revisit an area, or you can run `/vme repaint` to repaint already-explored tiles in your carried map books in the background without walking back across the world. `/vme reload` also reports syntax mistakes, unknown blocks, or invalid color names, with the full warning list written to the server log.
 
-> Map colors are computed on the **server**. In singleplayer, that is your own game. On a multiplayer server, only the server's config file applies.
+> Map colors and render mode are computed on the **server**. In singleplayer, your own game acts as the server. On a multiplayer server, only the server's config applies.
 
 ### File structure
 
@@ -105,9 +105,9 @@ Requires JDK 25.
 The build runs the unit tests, including one that compiles `default.json` against the vanilla block registry. A typo in a block id, block property or color name in the default palette fails the build.
 
 ### Debug tools (only with `-PenableDebugTools=true`)
-- Three books in the Operator Utilities and Tools & Utilities tabs: **Vanilla** (original colors), **Green_Jab** (the original Fixed Minecraft palette, profile [`green_jab.json`](src/debug/resources/vanilla_map_enhance/map_colors/green_jab.json)) and **Master**. Carry them together with the main book to compare the same area.
-- Master book: `Ctrl + left click` teleports to the clicked point, `Ctrl + right click` (hold and drag) scans tiles in.
-- `/vme_debug rescan [radius]` rescans the tiles around the player.
+- Two books in the Operator Utilities and Tools & Utilities tabs: **Vanilla** (original colors) and **Master** (mod colors with scan and teleport tools). Carry them alongside the main book to compare the same area.
+- Master book: `Ctrl + left click` teleports to the clicked point, `Ctrl + right click` (hold and drag) scans tiles in and automatically syncs every carried map book in your inventory using each book's render mode.
+- `/vme_debug rescan [radius]` rescans the tiles around the player and syncs all carried map books.
 
 ## Credits and license
 

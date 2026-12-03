@@ -26,8 +26,8 @@ Danh sách quy tắc mặc định nằm trong [`default.json`](src/main/resourc
 ### Sổ bản đồ và chế độ địa hình nổi 2.5D
 - **Chế độ tạo và sử dụng:** ghép 1 Sách + 1 Bản đồ trống (không cần bàn chế tạo). Khi mang theo trong túi đồ, sổ tự tạo và cập nhật các mảnh bản đồ `128 × 128` ở mức chi tiết tối đa (`scale = 0`), tự mở sẵn các mảnh lân cận trong tầm quét để không bị khuyết góc.
 - **Thao tác nhanh:** nhấp chuột phải bằng tờ `filled_map` chưa khóa (chi tiết tối đa) lên sổ trong túi đồ để gộp vào tập bản đồ; nhấp chuột phải vào cờ (banner) để ghim hoặc gỡ mốc; nhấp chuột phải ra không trung để mở màn hình bản đồ thế giới (kéo để di chuyển, cuộn để thu phóng, xem la bàn, tọa độ con trỏ và nút quay về vị trí người chơi); khi cầm sổ trên tay, mảnh bản đồ gần nhất sẽ hiện trực tiếp như một tờ bản đồ thường.
-- **Chế độ nổi 2.5D:** chuyển bật/tắt trực tiếp ngay trên màn hình bản đồ. Khi tô bản đồ ở chế độ `scale = 0`, server ghi lại cao độ bề mặt vào một tệp riêng (`map_heights/*`) nằm ngoài dữ liệu NBT vanilla và chỉ đồng bộ những mảnh đang hiển thị trên màn hình (có cơ chế đọc tạm từ chunk client nếu chơi trên server không cài mod). Chế độ này tự tắt ở các chiều không gian có trần kín như Nether.
-- **Màn hình Cài đặt:** mở từ nút **Cài đặt** trên màn hình bản đồ để chọn **Loại render** (`Vanilla Enhance` hoặc `Pure Vanilla`, lưu ở phía server và cần quyền điều hành khi chơi mạng) cùng các tùy chỉnh 2.5D phía client như độ sâu parallax, kiểu địa hình (**Mượt** hoặc **Khối vuông**), chất lượng dò tia (`Nhanh`, `Cân bằng`, `Cao`), độ đậm bóng vách & hốc, góc nhìn theo chuột hay cố định, đảo chiều nghiêng và mặt phẳng neo (mực nước biển hoặc độ cao người chơi).
+- **Chế độ nổi 2.5D và đường đồng mức:** chuyển bật/tắt 2.5D trực tiếp ngay trên màn hình bản đồ. Khi tô bản đồ ở chế độ `scale = 0`, server ghi lại cao độ bề mặt vào một tệp riêng (`map_heights/*`) nằm ngoài dữ liệu NBT vanilla và chỉ đồng bộ những mảnh đang hiển thị trên màn hình (có cơ chế đọc tạm từ chunk client nếu chơi trên server không cài mod). Chế độ 2.5D tự tắt ở các chiều không gian có trần kín như Nether, còn đường đồng mức hoạt động được cả ở 2D lẫn 2.5D.
+- **Màn hình Cài đặt:** mở từ nút **Cài đặt** trên màn hình bản đồ để chọn **Loại render** (`Vanilla Enhance` hoặc `Pure Vanilla`, lưu ở phía server và cần quyền điều hành khi chơi mạng), bật/tắt **Đường đồng mức** cùng độ đậm, bật/tắt **Hiện tọa độ**, và tinh chỉnh các thông số 2.5D phía client như độ sâu parallax, kiểu địa hình (**Mượt** hoặc **Khối vuông**), độ mịn dò tia (`Nhanh`, `Cân bằng`, `Cao`), độ đậm bóng vách & hốc, góc nhìn theo chuột hay cố định, đảo chiều nghiêng và mặt phẳng neo (mực nước biển hoặc độ cao người chơi).
 
 ## Tùy chỉnh màu và cấu hình
 
@@ -40,7 +40,7 @@ Lần đầu mở thế giới, mod tạo các tệp sau trong thư mục `confi
 | `settings.json` | Lưu loại render mặc định của server (`enhanced` hoặc `vanilla`). |
 | `client_settings.json` | Lưu các thiết lập hiển thị 2.5D trên máy người chơi. |
 
-Sau khi sửa `colors.json`, gõ `/vme reload` trong game (cần quyền điều hành) hoặc chạy `/reload`. Màu sắc trên bản đồ sẽ cập nhật dần khi bạn đi qua khu vực đó lần nữa. Lệnh cũng báo ngay các lỗi cú pháp, tên khối hoặc tên màu không hợp lệ; danh sách cảnh báo đầy đủ được ghi trong log server.
+Sau khi sửa `colors.json`, gõ `/vme reload` trong game (cần quyền điều hành) hoặc chạy `/reload`. Màu sắc trên bản đồ sẽ cập nhật dần khi bạn đi qua khu vực đó lần nữa, hoặc bạn có thể chạy `/vme repaint` để tô lại nền toàn bộ các mảnh bản đồ đã khám phá trong sổ đang mang mà không cần đi bộ lại. Lệnh `/vme reload` cũng báo ngay các lỗi cú pháp, tên khối hoặc tên màu không hợp lệ; danh sách cảnh báo đầy đủ được ghi trong log server.
 
 > Màu bản đồ và loại render được tính ở phía **server**. Khi chơi đơn, máy của bạn đóng vai trò server. Khi chơi mạng, cấu hình nằm trên server mới có hiệu lực.
 
@@ -105,9 +105,9 @@ Yêu cầu JDK 25.
 Quá trình build tự chạy kèm bộ unit test, bao gồm bước đối chiếu toàn bộ `default.json` với registry khối của vanilla để phát hiện sớm lỗi gõ sai tên khối, thuộc tính hay tên màu.
 
 ### Công cụ debug (chỉ có khi build với `-PenableDebugTools=true`)
-- Thêm 3 cuốn sổ trong tab Operator Utilities và Tools & Utilities: **Vanilla** (màu gốc), **Green_Jab** (bảng màu gốc từ Fixed Minecraft tại [`green_jab.json`](src/debug/resources/vanilla_map_enhance/map_colors/green_jab.json)) và **Master**. Có thể mang chung với sổ chính để so sánh trực tiếp cùng một khu vực.
-- Sổ Master: `Ctrl + chuột trái` để dịch chuyển tới vị trí con trỏ, `Ctrl + chuột phải` (giữ và kéo) để quét nạp từng ô bản đồ.
-- Lệnh `/vme_debug rescan [bán kính]`: quét lại các ô quanh người chơi.
+- Thêm 2 cuốn sổ trong tab Operator Utilities và Tools & Utilities: **Vanilla** (màu gốc) và **Master** (màu của mod kèm công cụ quét/dịch chuyển). Có thể mang chung với sổ chính để so sánh trực tiếp cùng một khu vực.
+- Sổ Master: `Ctrl + chuột trái` để dịch chuyển tới vị trí con trỏ, `Ctrl + chuột phải` (giữ và kéo) để quét nạp từng ô bản đồ và tự động đồng bộ cho toàn bộ các cuốn sổ đang mang trong túi đồ theo đúng chế độ màu của từng cuốn.
+- Lệnh `/vme_debug rescan [bán kính]`: quét lại các ô quanh người chơi và đồng bộ cho cả các cuốn sổ khác đang mang.
 
 ## Ghi công và giấy phép
 
