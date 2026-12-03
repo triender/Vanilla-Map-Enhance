@@ -4,6 +4,7 @@ import net.enderirt.vanillamapenhance.debug.DebugCommonBootstrap;
 import net.enderirt.vanillamapenhance.height.MapHeightSync;
 import net.enderirt.vanillamapenhance.map.MapColorConfig;
 import net.enderirt.vanillamapenhance.map.MapServerSettings;
+import net.enderirt.vanillamapenhance.mapbook.MapTileRepainter;
 import net.enderirt.vanillamapenhance.network.MapBookNetwork;
 import net.enderirt.vanillamapenhance.registry.ModDataComponents;
 import net.enderirt.vanillamapenhance.registry.ModItems;
@@ -30,6 +31,7 @@ public class VanillaMapEnhanceMod implements ModInitializer {
         MapColorConfig.register();
         MapServerSettings.register();
         MapHeightSync.register();
+        MapTileRepainter.register();
         ServiceLoader.load(DebugCommonBootstrap.class).forEach(DebugCommonBootstrap::onInitialize);
         LOGGER.info("Initialized {}", MOD_ID);
     }

@@ -64,7 +64,7 @@ public class MapBookItem extends Item {
 
     // ---------------------------------------------------------------- extension points (debug books)
 
-    protected MapRenderMode getRenderMode() {
+    public MapRenderMode getRenderMode() {
         return MapRenderMode.getDefaultMode();
     }
 

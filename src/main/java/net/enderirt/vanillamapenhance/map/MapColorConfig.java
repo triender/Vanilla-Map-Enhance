@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
 import net.enderirt.vanillamapenhance.VanillaMapEnhanceMod;
 import net.enderirt.vanillamapenhance.map.MapColorRulesParser.Layer;
+import net.enderirt.vanillamapenhance.mapbook.MapBookItem;
+import net.enderirt.vanillamapenhance.mapbook.MapTileRepainter;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -15,7 +17,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
@@ -25,9 +29,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -75,6 +81,7 @@ public final class MapColorConfig {
                 dispatcher.register(Commands.literal("vme")
                         .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.literal("reload").executes(MapColorConfig::runReloadCommand))
+                        .then(Commands.literal("repaint").executes(MapColorConfig::runRepaintCommand))
                 )
         );
     }
@@ -147,6 +154,53 @@ public final class MapColorConfig {
                             () -> Component.literal(" - " + warning).withStyle(ChatFormatting.YELLOW), false));
         }
         return result.rules();
+    }
+
+    private static int runRepaintCommand(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.translatable("commands.vanilla_map_enhance.repaint.player_only"));
+            return 0;
+        }
+
+        Set<Integer> seenBookIds = new HashSet<>();
+        int totalQueued = 0;
+        int booksFound = 0;
+
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (!(stack.getItem() instanceof MapBookItem bookItem)) {
+                continue;
+            }
+            int bookId = MapBookItem.getBookId(stack);
+            if (bookId < 0 || !seenBookIds.add(bookId)) {
+                continue;
+            }
+            booksFound++;
+            totalQueued += MapTileRepainter.enqueueBook(player, bookId, bookItem.getRenderMode());
+        }
+
+        if (booksFound == 0) {
+            source.sendFailure(Component.translatable("commands.vanilla_map_enhance.repaint.no_book"));
+            return 0;
+        }
+        if (totalQueued == 0) {
+            source.sendSuccess(
+                    () -> Component.translatable("commands.vanilla_map_enhance.repaint.nothing")
+                            .withStyle(ChatFormatting.YELLOW),
+                    false
+            );
+            return 0;
+        }
+
+        int finalQueued = totalQueued;
+        source.sendSuccess(
+                () -> Component.translatable("commands.vanilla_map_enhance.repaint.queued", finalQueued)
+                        .withStyle(ChatFormatting.GREEN),
+                false
+        );
+        return finalQueued;
     }
 
     private static @Nullable JsonObject readUserConfig(Path path, List<String> warnings) {
