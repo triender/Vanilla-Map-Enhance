@@ -130,7 +130,7 @@ public class MapSettingsScreen extends Screen {
                         this.colWidth,
                         ROW_HEIGHT,
                         Component.empty(),
-                        Mth.clamp(contourNorm, 0.0, 1.0)
+                        Math.clamp(contourNorm, 0.0, 1.0)
                 ) {
                     {
                         updateMessage();
@@ -229,7 +229,7 @@ public class MapSettingsScreen extends Screen {
                         this.colWidth,
                         ROW_HEIGHT,
                         Component.empty(),
-                        Mth.clamp(depthNorm, 0.0, 1.0)
+                        Math.clamp(depthNorm, 0.0, 1.0)
                 ) {
                     {
                         updateMessage();
@@ -448,7 +448,7 @@ public class MapSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         updateWidgetStates();
 
         graphics.fill(0, 0, this.width, this.height, BACKDROP_COLOR);
@@ -490,7 +490,7 @@ public class MapSettingsScreen extends Screen {
             );
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override

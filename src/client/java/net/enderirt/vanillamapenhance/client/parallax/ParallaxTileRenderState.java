@@ -1,7 +1,7 @@
 package net.enderirt.vanillamapenhance.client.parallax;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * written as the vertex attributes described in {@link ParallaxPipelines}.
  */
 public record ParallaxTileRenderState(
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         Matrix3x2f pose,
         float width,
@@ -34,7 +34,7 @@ public record ParallaxTileRenderState(
      * @param shiftV texture-space vertical shift per block of height above {@code anchorY}
      */
     public static ParallaxTileRenderState create(
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             Matrix3x2f pose,
             float width,

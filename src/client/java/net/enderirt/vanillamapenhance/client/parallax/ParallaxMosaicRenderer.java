@@ -95,7 +95,7 @@ public final class ParallaxMosaicRenderer implements AutoCloseable {
     private boolean colorDirty = true;
 
     public static float normalizeHeight(float worldY) {
-        return Mth.clamp((worldY - MIN_Y) / HEIGHT_SPAN, 0.0f, 1.0f);
+        return Math.clamp((worldY - MIN_Y) / HEIGHT_SPAN, 0.0f, 1.0f);
     }
 
     public void markColorsDirty() {

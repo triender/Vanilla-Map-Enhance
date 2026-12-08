@@ -14,10 +14,10 @@ import net.enderirt.vanillamapenhance.mapbook.MapGridMath;
 import net.enderirt.vanillamapenhance.mapbook.MapTileEntry;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.SectionPos;
@@ -177,8 +177,8 @@ public class MapBookScreen extends Screen {
         for (MapTileEntry entry : this.dimensionTiles) {
             if (!this.tileWidgets.containsKey(entry.id())) {
                 MapTileWidget widget = new MapTileWidget(this, entry.id(), entry.data(), this.minecraft);
+                // 26.4 removed addRenderableOnly; tiles are drawn in extractRenderState, under the buttons
                 this.tileWidgets.put(entry.id(), widget);
-                addRenderableOnly(widget);
             }
         }
     }
@@ -274,14 +274,17 @@ public class MapBookScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
         if (this.zoom != this.targetZoom) {
             float nextZoom;
             if (Math.abs(this.zoom - this.targetZoom) <= this.targetZoom * ZOOM_SNAP_EPSILON) {
                 nextZoom = this.targetZoom;
             } else {
                 float lerpFactor = 1.0f - (float) Math.exp(-2.0 * Math.max(0.0f, delta));
-                lerpFactor = Mth.clamp(lerpFactor, 0.2f, 1.0f);
+                lerpFactor = Math.clamp(lerpFactor, 0.2f, 1.0f);
                 nextZoom = Mth.lerp(lerpFactor, this.zoom, this.targetZoom);
             }
             setZoom(nextZoom, mouseX, mouseY);
@@ -313,7 +316,11 @@ public class MapBookScreen extends Screen {
                         framebufferPixelsPerMapPixel() < 1.0f
                 );
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        for (MapTileWidget widget : this.tileWidgets.values()) {
+            widget.extractRenderState(graphics);
+        }
+
+        super.extractRenderState(graphics);
 
         if (this.minecraft == null || this.minecraft.player == null) {
             return;
@@ -342,8 +349,8 @@ public class MapBookScreen extends Screen {
         float targetY = 0.0f;
         if (isParallaxActive()) {
             if (mouseView) {
-                targetX = Mth.clamp((mouseX - this.width * 0.5f) / Math.max(1.0f, this.width * 0.5f), -1.0f, 1.0f);
-                targetY = Mth.clamp((mouseY - this.height * 0.5f) / Math.max(1.0f, this.height * 0.5f), -1.0f, 1.0f);
+                targetX = Math.clamp((mouseX - this.width * 0.5f) / Math.max(1.0f, this.width * 0.5f), -1.0f, 1.0f);
+                targetY = Math.clamp((mouseY - this.height * 0.5f) / Math.max(1.0f, this.height * 0.5f), -1.0f, 1.0f);
                 if (settings.invertTilt()) {
                     targetX = -targetX;
                     targetY = -targetY;
@@ -352,7 +359,7 @@ public class MapBookScreen extends Screen {
                 targetY = FIXED_TILT_Y;
             }
         }
-        float lerp = 1.0f - (float) Math.exp(-TILT_RESPONSE_PER_TICK * Mth.clamp(elapsedTicks, 0.0f, 10.0f));
+        float lerp = 1.0f - (float) Math.exp(-TILT_RESPONSE_PER_TICK * Math.clamp(elapsedTicks, 0.0f, 10.0f));
         this.tiltX = Mth.lerp(lerp, this.tiltX, targetX);
         this.tiltY = Mth.lerp(lerp, this.tiltY, targetY);
     }
@@ -406,7 +413,7 @@ public class MapBookScreen extends Screen {
                 pose.translate(screenX, screenY);
                 pose.scale(ICON_SIZE, ICON_SIZE);
                 pose.translate(-0.5f, -0.5f);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, 1, 1, -1);
+                graphics.blitSprite(GuiPipeline.TEXTURED, sprite, 0, 0, 1, 1, -1);
                 pose.popMatrix();
 
                 if (decoration.name().isPresent()) {
@@ -454,7 +461,7 @@ public class MapBookScreen extends Screen {
         pose.rotate((float) Math.toRadians(player.getYRot()) + (float) Math.PI);
         pose.scale(ICON_SIZE, ICON_SIZE);
         pose.translate(-0.5f, -0.5f);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, playerSprite, 0, 0, 1, 1, -1);
+        graphics.blitSprite(GuiPipeline.TEXTURED, playerSprite, 0, 0, 1, 1, -1);
         pose.popMatrix();
     }
 

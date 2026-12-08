@@ -62,7 +62,7 @@ public abstract class FirstPersonHandsAndItemsMixin {
 
     @WrapOperation(
             method = "tick",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 0)
+            at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F", ordinal = 0)
     )
     private float vme$keepMainHandMapVisibleInBoat(
             float value,
@@ -83,7 +83,7 @@ public abstract class FirstPersonHandsAndItemsMixin {
 
     @WrapOperation(
             method = "tick",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 1)
+            at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F", ordinal = 1)
     )
     private float vme$keepOffHandMapVisibleInBoat(
             float value,

@@ -85,9 +85,9 @@ public final class MapGridMath {
      */
     public static float zoomStep(float currentScale, float scrollAmount) {
         if (scrollAmount == 0.0f) {
-            return Mth.clamp(currentScale, MIN_ZOOM, MAX_ZOOM);
+            return Math.clamp(currentScale, MIN_ZOOM, MAX_ZOOM);
         }
         float next = (float) (currentScale * Math.pow(ZOOM_STEP_FACTOR, -scrollAmount));
-        return Mth.clamp(next, MIN_ZOOM, MAX_ZOOM);
+        return Math.clamp(next, MIN_ZOOM, MAX_ZOOM);
     }
 }

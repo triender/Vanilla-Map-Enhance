@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.renderer.state.MapRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.joml.Matrix3x2fStack;
@@ -43,7 +43,7 @@ public class MapTileWidget implements Renderable {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         if (this.screen.isMosaicRenderedThisFrame()) {
             return;
         }
@@ -68,12 +68,12 @@ public class MapTileWidget implements Renderable {
                 this.mapData.centerZ - MapGridMath.TILE_HALF + this.screen.height / 2.0f
         );
         if (this.mapRenderState.texture != null) {
-            AbstractTexture texture = this.client.getTextureManager().getTexture(this.mapRenderState.texture);
+            TextureHandle texture = this.client.getTextureManager().getTexture(this.mapRenderState.texture);
             GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(
                     isMinified() ? FilterMode.LINEAR : FilterMode.NEAREST
             );
             graphics.blit(
-                    texture.getTextureView(),
+                    texture.textureView(),
                     sampler,
                     0,
                     0,

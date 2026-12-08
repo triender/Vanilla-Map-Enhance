@@ -5,12 +5,12 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.enderirt.vanillamapenhance.VanillaMapEnhanceMod;
-import net.enderirt.vanillamapenhance.client.mixin.RenderPipelinesInvoker;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
 /**
  * Registers the 2.5D parallax occlusion mapping pipelines: one per quality (Fast, Balanced, High)
@@ -36,19 +36,19 @@ public final class ParallaxPipelines {
             .addAttribute(DefaultVertexFormat.UV3_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
             .build();
 
-    public static final RenderPipeline PARALLAX_FAST = register("parallax_tile_fast", 12, false);
-    public static final RenderPipeline PARALLAX_BALANCED = register("parallax_tile_balanced", 24, false);
-    public static final RenderPipeline PARALLAX_HIGH = register("parallax_tile_high", 40, false);
-    public static final RenderPipeline BLOCKY_FAST = register("parallax_tile_blocky_fast", 12, true);
-    public static final RenderPipeline BLOCKY_BALANCED = register("parallax_tile_blocky_balanced", 24, true);
-    public static final RenderPipeline BLOCKY_HIGH = register("parallax_tile_blocky_high", 40, true);
+    public static final GuiPipeline PARALLAX_FAST = register("parallax_tile_fast", 12, false);
+    public static final GuiPipeline PARALLAX_BALANCED = register("parallax_tile_balanced", 24, false);
+    public static final GuiPipeline PARALLAX_HIGH = register("parallax_tile_high", 40, false);
+    public static final GuiPipeline BLOCKY_FAST = register("parallax_tile_blocky_fast", 12, true);
+    public static final GuiPipeline BLOCKY_BALANCED = register("parallax_tile_blocky_balanced", 24, true);
+    public static final GuiPipeline BLOCKY_HIGH = register("parallax_tile_blocky_high", 40, true);
 
     /**
      * @param pomSteps ray march steps of the smooth style; the blocky style allows 8 times as many
      *                 cell crossings
      * @param blocky   draws every map pixel as a column of whole blocks with shaded walls
      */
-    private static RenderPipeline register(String name, int pomSteps, boolean blocky) {
+    private static GuiPipeline register(String name, int pomSteps, boolean blocky) {
         RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
                 .withLocation(VanillaMapEnhanceMod.id("pipeline/" + name))
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
@@ -59,16 +59,16 @@ public final class ParallaxPipelines {
         if (blocky) {
             builder.withShaderDefine("BLOCKY");
         }
-        return RenderPipelinesInvoker.vme$register(
-                builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
+        // 26.4 has no static pipeline registry: build once and hand the GUI renderer a wrapper
+        RenderPipeline pipeline = builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
                         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                         .withVertexBinding(0, VERTEX_FORMAT)
                         .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                        .build()
-        );
+                        .build();
+        return GuiPipeline.of(() -> pipeline);
     }
 
-    public static RenderPipeline forSettings(MapClientSettings.PomQuality quality, MapClientSettings.ReliefStyle style) {
+    public static GuiPipeline forSettings(MapClientSettings.PomQuality quality, MapClientSettings.ReliefStyle style) {
         boolean blocky = style == MapClientSettings.ReliefStyle.BLOCKY;
         return switch (quality) {
             case FAST -> blocky ? BLOCKY_FAST : PARALLAX_FAST;

@@ -214,7 +214,7 @@ public final class MapClientSettings {
     }
 
     public void setParallaxDepth(float depth) {
-        this.parallaxDepth = Mth.clamp(depth, MIN_DEPTH, MAX_DEPTH);
+        this.parallaxDepth = Math.clamp(depth, MIN_DEPTH, MAX_DEPTH);
     }
 
     public PomQuality pomQuality() {
@@ -238,7 +238,7 @@ public final class MapClientSettings {
     }
 
     public void setReliefShading(float shading) {
-        this.reliefShading = Mth.clamp(shading, 0.0f, 1.0f);
+        this.reliefShading = Math.clamp(shading, 0.0f, 1.0f);
     }
 
     public RefHeightMode refHeightMode() {
@@ -279,7 +279,7 @@ public final class MapClientSettings {
     }
 
     public void setContourOpacity(float opacity) {
-        this.contourOpacity = Mth.clamp(opacity, MIN_CONTOUR_OPACITY, MAX_CONTOUR_OPACITY);
+        this.contourOpacity = Math.clamp(opacity, MIN_CONTOUR_OPACITY, MAX_CONTOUR_OPACITY);
     }
 
     public boolean showCoordinates() {

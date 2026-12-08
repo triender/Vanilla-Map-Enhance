@@ -170,7 +170,7 @@ public final class TileHeightmapCache {
                 if (fillOnly && tile.heights[index] != MapHeightCodec.UNKNOWN) {
                     continue;
                 }
-                short clamped = (short) Mth.clamp(rawHeight, Short.MIN_VALUE + 1, Short.MAX_VALUE);
+                short clamped = (short) Math.clamp(rawHeight, Short.MIN_VALUE + 1, Short.MAX_VALUE);
                 if (tile.heights[index] != clamped) {
                     tile.heights[index] = clamped;
                     changed = true;
