@@ -3,7 +3,7 @@
   "id": "vanilla_map_enhance",
   "version": "${version}",
   "name": "Vanilla Map Enhance",
-  "description": "Clean vanilla-compatible map enhancements for Minecraft 26.3.",
+  "description": "Clean vanilla-compatible map enhancements for Minecraft ${minecraft_version}.",
   "authors": [
     "EnderirT"
   ],
@@ -13,6 +13,7 @@
     "xaero96 (Xaero's World Map) - visual reference for 2D Northwest slope shading and natural biome/ocean tones"
   ],
   "license": "MIT",
+  "icon": "assets/vanilla_map_enhance/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
