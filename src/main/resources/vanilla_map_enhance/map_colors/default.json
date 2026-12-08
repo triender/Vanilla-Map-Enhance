@@ -51,7 +51,8 @@
     { "blocks": "minecraft:grass_block", "biomes": "minecraft:dappled_forest", "color": "terracotta_orange" },
     { "blocks": "minecraft:grass_block", "biomes": "minecraft:pale_garden", "color": "deepslate" },
     { "blocks": "minecraft:grass_block", "biomes": ["#minecraft:is_jungle", "minecraft:mushroom_fields"], "color": "color_light_green" },
-    { "blocks": "minecraft:grass_block", "biomes": ["#minecraft:is_taiga", "minecraft:meadow", "temperature<=0.3"], "color": "glow_lichen", "darken": 1 },
+    { "blocks": "minecraft:grass_block", "biomes": "minecraft:meadow", "color": "glow_lichen" },
+    { "blocks": "minecraft:grass_block", "biomes": ["#minecraft:is_taiga", "temperature<=0.3"], "color": "glow_lichen", "darken": 1 },
     { "blocks": "minecraft:grass_block", "biomes": "minecraft:dark_forest", "darken": 1 },
 
     { "blocks": "minecraft:spruce_leaves", "color": "warped_nylium", "darken": 2 },
